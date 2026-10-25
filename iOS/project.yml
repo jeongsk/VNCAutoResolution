@@ -1,0 +1,47 @@
+# 아이폰용 최소 VNC 뷰어 (#21, docs/specs/0003-ios-viewer.md)
+# 프로젝트 만들기: cd iOS && xcodegen generate  →  VNCViewer.xcodeproj (커밋하지 않음)
+name: VNCViewer
+options:
+  bundleIdPrefix: com.jeongsk
+  deploymentTarget:
+    iOS: "17.0"
+packages:
+  VNCAutoResolution:
+    path: ..
+targets:
+  VNCViewer:
+    type: application
+    platform: iOS
+    sources: [VNCViewer]
+    dependencies:
+      - package: VNCAutoResolution
+        product: RFBClient
+    info:
+      path: VNCViewer/Info.plist
+      properties:
+        CFBundleDisplayName: VNCViewer
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSLocalNetworkUsageDescription: 같은 네트워크의 Mac 화면 공유(VNC)에 접속하려면 로컬 네트워크 접근이 필요합니다.
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.jeongsk.VNCViewer
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "6.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        CODE_SIGN_STYLE: Automatic
+        # 기기에 설치하려면 Xcode에서 팀을 고른다(Signing & Capabilities).
+        DEVELOPMENT_TEAM: ""

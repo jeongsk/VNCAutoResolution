@@ -7,3 +7,6 @@ build/
 # graft's local graph cache — regenerable, not committed (run `graft build`).
 /graft/
 .claude/
+
+# iOS 뷰어: XcodeGen이 만드는 프로젝트 (iOS/project.yml)
+iOS/*.xcodeproj/

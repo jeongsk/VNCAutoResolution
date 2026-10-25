@@ -117,6 +117,7 @@ Pick a size that suits the MacBook's screen. If the network is slow, pick a lowe
 This is how it works.
 
 - When a connection is detected, it saves the current resolution as the "original resolution" and then applies the target resolution.
+- **The target resolution is applied only while a paired Mac sends a session signal**, that is, only when you connect from a MacBook running this app with a viewer (Screen Sharing, etc.). Connections from an iPhone ([Connecting from iPhone](#connecting-from-iphone)) or from a Mac without this app leave the resolution unchanged. If the signal arrives after the connection, the resolution is applied then; if the MacBook viewer quits during the connection, the original resolution is restored.
 - The connection counts as ended only when the client list is empty twice in a row (about 4 seconds). A brief drop and reconnect does not trigger a restore.
 - If several clients are connected, it restores only when the last client leaves.
 - If applying fails because the screen is locked, it retries every 10 seconds, up to 6 times.
@@ -131,6 +132,24 @@ A Mac mini with no monitor attached has only one or two resolution choices. When
 - **[DeskPad](https://github.com/Stengo/DeskPad)**: an app that creates a virtual display and shows it in a window.
 
 When the displays change, the app automatically re-reads the resolution list.
+
+## Connecting from iPhone
+
+The `iOS/` folder contains a minimal iPhone VNC viewer (VNCViewer). It connects to macOS Screen Sharing with your **Mac account name and password** (no Mac settings to change). It joins as a shared session, so a connected MacBook stays connected.
+
+- Works: view the screen, pinch to zoom and drag to pan, tap to click, keyboard input (with Esc and Tab buttons).
+- Not yet: right-click, drag, scroll, modifier-key combos, clipboard, file transfer, input sync, Bonjour discovery. There is no compressed encoding, so it is slow over remote links (LTE, Tailscale).
+- Connecting from an iPhone does not change the Mac mini's resolution.
+
+Build (requires Xcode and [XcodeGen](https://github.com/yonaskolb/XcodeGen)):
+
+```bash
+cd iOS
+xcodegen generate
+open VNCViewer.xcodeproj
+```
+
+Pick your team under Signing & Capabilities in Xcode, then install on the iPhone. Allow local network access on first connect. Apps signed with a free Apple account must be reinstalled after 7 days.
 
 ## Pairing and connection
 

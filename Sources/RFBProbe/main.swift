@@ -56,4 +56,4 @@ connection.onEvent = { event, framebuffer in
 }
 connection.start()
 DispatchQueue.main.asyncAfter(deadline: .now() + 30) { print("시간 초과"); exit(1) }
-dispatchMain()
+RunLoop.main.run()   // dispatchMain()은 메인 스레드를 끝내서 메인 액터 검사에 걸린다.
