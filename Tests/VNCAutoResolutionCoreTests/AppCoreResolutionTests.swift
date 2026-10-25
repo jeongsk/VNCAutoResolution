@@ -15,6 +15,7 @@ final class AppCoreResolutionTests: XCTestCase {
         clock = FakeClock()
         settings.targetResolutionID = FakeDisplay.small.id
         core = AppCore(vnc: vnc, display: display, settings: settings, clock: clock)
+        core.startMacPeerSession()
     }
 
     func testClientAppearingSavesOriginalAndAppliesTarget() {

@@ -39,9 +39,14 @@ final class VirtualDisplayTests: XCTestCase {
             .hello(deviceID: peerID, name: "상대", protocolVersion: 1, route: nil))))
     }
 
+    /// 클라이언트가 세션 신호만 보낸 것처럼 만든다(화면 정보는 아직 없음). 목표 해상도는 이 신호가 있어야 적용된다.
+    private func clientSignalsSession() {
+        core.peers.handle(.received(1, PeerCodec.encode(.session(deviceID: peerID, active: true))))
+    }
+
     /// 클라이언트가 세션 신호와 화면 크기를 보낸 것처럼 만든다.
     private func clientReports(_ w: Int = 1512, _ h: Int = 982, _ scale: Double = 2) {
-        core.peers.handle(.received(1, PeerCodec.encode(.session(deviceID: peerID, active: true))))
+        clientSignalsSession()
         core.peers.handle(.received(1, PeerCodec.encode(.display(deviceID: peerID, width: w, height: h, scale: scale))))
     }
 
@@ -283,12 +288,14 @@ final class VirtualDisplayTests: XCTestCase {
     }
 
     func testSessionStartWithoutClientInfoUsesTargetResolution() {
+        clientSignalsSession()
         vncConnect()
         XCTAssertEqual(display.applied, [FakeDisplay.small.id])
         XCTAssertFalse(core.virtualDisplay.isActive)
     }
 
     func testClientInfoArrivingAfterTargetAppliedRestoresThenCreates() {
+        clientSignalsSession()
         vncConnect()
         XCTAssertEqual(display.applied, [FakeDisplay.small.id])
         clientReports()
@@ -318,6 +325,7 @@ final class VirtualDisplayTests: XCTestCase {
 
     func testPendingRetryIsDroppedWhenVirtualDisplayTakesOver() {
         display.applySucceeds = false
+        clientSignalsSession()
         vncConnect()
         XCTAssertTrue(core.resolution.isRetrying)
         display.applySucceeds = true

@@ -39,6 +39,9 @@ public final class ResolutionController {
     var onSessionStart: (() -> Void)?
     /// 세션 중 목표 해상도 대신 적용할 해상도 ID. (클라이언트 화면에 맞춘 실제 화면 모드, `ClientModeMatcher`) 없으면 nil.
     var clientMatchID: () -> String? = { nil }
+    /// 목표 해상도(대체 경로)를 세션에 적용해도 되는지. AppCore가 "맥 피어 세션 신호가 있음"으로 연결한다(#21).
+    /// 아이폰처럼 이 앱 없이 들어온 접속에는 목표 해상도를 적용하지 않기 위해서다.
+    var targetAllowed: () -> Bool = { true }
 
     private let display: DisplayControlling
     private let settings: SettingsStoring
@@ -85,7 +88,7 @@ public final class ResolutionController {
     /// 세션 중에 적용할 해상도. 클라이언트에 맞춘 모드가 있으면 그것, 없으면 (켜져 있을 때) 목표 해상도.
     private var sessionTargetID: String? {
         if let id = clientMatchID() { return id }
-        return enabled && !targetID.isEmpty ? targetID : nil
+        return enabled && !targetID.isEmpty && targetAllowed() ? targetID : nil
     }
 
     // MARK: 이벤트

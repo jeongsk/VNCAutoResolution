@@ -17,7 +17,9 @@ final class ResolutionStateMachineTests: XCTestCase {
     }
 
     private func makeCore() -> AppCore {
-        AppCore(vnc: vnc, display: display, settings: settings, clock: clock)
+        let core = AppCore(vnc: vnc, display: display, settings: settings, clock: clock)
+        core.startMacPeerSession()
+        return core
     }
 
     // MARK: 시작 시 복원

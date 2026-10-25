@@ -26,6 +26,8 @@ public final class AppCore {
     /// 세션 중 마지막으로 받은 클라이언트 화면. 피어 재연결 등으로 화면 정보가 잠깐 사라져도 모니터 모드를 유지한다.
     /// (가상 디스플레이가 마지막 모드를 유지하는 것과 같다) 세션이 끝나면 비운다.
     private var lastClientDisplay: ClientDisplay?
+    /// 마지막으로 본 맥 피어 세션 신호 여부. 바뀔 때만 목표 해상도를 다시 판단한다.
+    private var lastPeerSessionActive = false
 
     public init(
         vnc: VNCDetecting,
@@ -87,6 +89,8 @@ public final class AppCore {
         resolution.clientMatchID = { [weak self] in self?.clientMatchedOption?.id }
         virtualDisplay.physicalDisplayFits = { [weak self] in self?.clientMatchedOption != nil }
         virtualDisplay.settingsChanged = { [unowned resolution] in resolution.sessionTargetChanged() }
+        // 목표 해상도는 맥 피어가 세션 신호를 보낼 때만 적용한다(#21).
+        resolution.targetAllowed = { [weak self] in self?.inputSync.isPeerSessionActive ?? false }
 
         // 피어 메시지·목록 변화를 입력 동기화에 연결한다. 앱은 `onStateChange`로 UI 갱신만 받는다.
         let sync = inputSync
@@ -111,6 +115,7 @@ public final class AppCore {
         }
         inputSync.onChange = { [weak self] in
             self?.clientDisplayController.refresh()   // 세션 신호 만료·종료 시 화면 정보를 비운다.
+            self?.peerSessionMayHaveChanged()
             self?.onStateChange?()
         }
         // 클라이언트(뷰어 쪽)는 세션 시작·새 피어 연결 때 화면 크기를 보낸다.
@@ -130,6 +135,15 @@ public final class AppCore {
         guard virtualDisplay.fitToClient,
               let client = clientDisplay ?? (resolution.isConnected ? lastClientDisplay : nil) else { return nil }
         return ClientModeMatcher.bestOption(for: client, hiDPI: virtualDisplay.hiDPI, in: resolution.options)
+    }
+
+    /// 맥 피어 세션 신호가 생기거나 사라졌으면 목표 해상도를 다시 판단한다(#21).
+    /// 신호가 VNC 접속보다 늦게 오면 적용하고, 세션 중에 사라지면 복원한다.
+    private func peerSessionMayHaveChanged() {
+        let active = inputSync.isPeerSessionActive
+        guard active != lastPeerSessionActive else { return }
+        lastPeerSessionActive = active
+        resolution.sessionTargetChanged()
     }
 
     /// 화면 구성(해상도 설정, 모니터 연결·해제)이 바뀌었을 때 앱이 부른다. 클라이언트면 새 화면 크기를 보낸다.
